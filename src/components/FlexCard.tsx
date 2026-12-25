@@ -301,7 +301,8 @@ export const FlexCard: React.FC<FlexCardProps> = ({
                 Equipped Loadout
               </div>
               {[
-                { slot: 'HOODIE', item: boosts.hoodie },
+                { slot: 'TOP', item: boosts.hoodie },
+                { slot: 'CARGOS', item: boosts.pants },
                 { slot: 'EYEWEAR', item: boosts.eyewear },
                 { slot: 'SNEAKERS', item: boosts.sneakers },
               ].map(({ slot, item }) => (

@@ -16,7 +16,7 @@ interface Avatar25DProps {
   size?: number;
   mood?: 'idle' | 'celebrate' | 'focus' | 'equip' | 'miss';
   equipPulseKey?: number;
-  equipFocus?: 'hoodie' | 'eyewear' | 'sneakers' | null;
+  equipFocus?: 'hoodie' | 'pants' | 'eyewear' | 'sneakers' | null;
   showShadow?: boolean;
   showAura?: boolean;
   className?: string;
@@ -41,6 +41,7 @@ export const Avatar25D: React.FC<Avatar25DProps> = ({
   const uid = useId().replace(/:/g, '');
   const skin = getSkinTone(avatar.skinTone);
   const hoodie = getItemById(avatar.equipped.hoodie);
+  const pants = getItemById(avatar.equipped.pants || 'pants-obsidian');
   const eyewear = getItemById(avatar.equipped.eyewear);
   const sneakers = getItemById(avatar.equipped.sneakers);
   const themeMeta = THEMES[theme];
@@ -110,6 +111,7 @@ export const Avatar25D: React.FC<Avatar25DProps> = ({
   const zoomOrigin = useMemo(() => {
     if (equipFocus === 'eyewear') return '50% 24%';
     if (equipFocus === 'sneakers') return '50% 90%';
+    if (equipFocus === 'pants') return '50% 74%';
     if (equipFocus === 'hoodie') return '50% 48%';
     return '50% 40%';
   }, [equipFocus]);
@@ -152,7 +154,14 @@ export const Avatar25D: React.FC<Avatar25DProps> = ({
   const hipR = cx + dims.hip;
 
   // Sparkle flash positions for equip burst
-  const flashOriginY = equipFocus === 'eyewear' ? '23%' : equipFocus === 'sneakers' ? '89%' : '47%';
+  const flashOriginY =
+    equipFocus === 'eyewear'
+      ? '23%'
+      : equipFocus === 'sneakers'
+        ? '89%'
+        : equipFocus === 'pants'
+          ? '72%'
+          : '47%';
   const sparkles = [
     { x: -46, y: -24, s: 1.1 },
     { x: 48, y: -20, s: 1.2 },
@@ -639,7 +648,8 @@ export const Avatar25D: React.FC<Avatar25DProps> = ({
           </linearGradient>
 
           <linearGradient id={`pantsGrad-${uid}`} x1="15%" y1="0%" x2="85%" y2="100%">
-            <stop offset="0%" stopColor={theme === 'editorial' || theme === 'matcha' ? '#2B2C38' : '#1E202B'} />
+            <stop offset="0%" stopColor={pants.palette.primary} />
+            <stop offset="68%" stopColor={pants.palette.secondary} />
             <stop offset="100%" stopColor="#09090E" />
           </linearGradient>
 
@@ -668,11 +678,22 @@ export const Avatar25D: React.FC<Avatar25DProps> = ({
             {/* Highlight ridge on front thighs */}
             <path d={`M${cx - 24} 252 L${cx - 24} 318 M${cx + 24} 252 L${cx + 24} 318`} stroke="rgba(255,255,255,0.1)" strokeWidth="4" strokeLinecap="round" />
             {/* Cargo pocket flaps */}
-            <rect x={hipL - 2} y="270" width="13" height="22" rx="4" fill="#292B38" stroke="rgba(255,255,255,0.08)" />
-            <rect x={hipR - 11} y="270" width="13" height="22" rx="4" fill="#292B38" stroke="rgba(255,255,255,0.08)" />
+            <rect x={hipL - 2} y="270" width="13" height="22" rx="4" fill={pants.palette.secondary} stroke={pants.palette.accent} strokeWidth="1" />
+            <rect x={hipR - 11} y="270" width="13" height="22" rx="4" fill={pants.palette.secondary} stroke={pants.palette.accent} strokeWidth="1" />
+            {/* Tech strap detail */}
+            {pants.id !== 'pants-obsidian' && (
+              <path
+                d={`M${hipL + 2} 292 Q${hipL - 6} 308 ${hipL + 4} 320 M${hipR - 2} 292 Q${hipR + 6} 308 ${hipR - 4} 320`}
+                stroke={pants.palette.accent}
+                strokeWidth="2"
+                fill="none"
+                strokeLinecap="round"
+                opacity="0.88"
+              />
+            )}
             {/* Cuffed ankles */}
-            <rect x={cx - 12 - dims.legW} y="328" width={dims.legW + 4} height="8" rx="4" fill="#12131A" />
-            <rect x={cx + 8} y="328" width={dims.legW + 4} height="8" rx="4" fill="#12131A" />
+            <rect x={cx - 12 - dims.legW} y="328" width={dims.legW + 4} height="8" rx="4" fill={pants.palette.secondary} />
+            <rect x={cx + 8} y="328" width={dims.legW + 4} height="8" rx="4" fill={pants.palette.secondary} />
             {/* Knees crease */}
             <path d={`M${cx - 32} 292 Q${cx - 22} 288 ${cx - 12} 292 M${cx + 12} 292 Q${cx + 22} 288 ${cx + 32} 292`} stroke="rgba(255,255,255,0.14)" strokeWidth="2" strokeLinecap="round" fill="none" />
             {/* Sneakers */}
@@ -736,6 +757,23 @@ export const Avatar25D: React.FC<Avatar25DProps> = ({
             <g>
               <path d={`M${shoulderL + 8} 152 L${cx - 16} 178 L${cx + 16} 178 L${shoulderR - 8} 152`} stroke={hoodie.palette.accent} strokeWidth="3" fill="none" strokeLinecap="round" />
               <polygon points={`${cx},186 ${cx + 9},200 ${cx},210 ${cx - 9},200`} fill={hoodie.palette.accent} opacity="0.95" />
+            </g>
+          )}
+          {hoodie.palette.style === 'varsity' && (
+            <g>
+              {/* Contrasting leather raglan sleeves accent */}
+              <path d={`M${shoulderL + 6} 142 C${shoulderL - 22} 154, ${shoulderL - 26} 194, ${shoulderL - 14} 234 L${shoulderL - 14 + dims.armW} 232 C${shoulderL + 10} 202, ${shoulderL + 14} 178, ${shoulderL + 18} 162 Z`} fill={hoodie.palette.secondary} opacity="0.95" />
+              <path d={`M${shoulderR - 6} 142 C${shoulderR + 22} 154, ${shoulderR + 26} 194, ${shoulderR + 14} 234 L${shoulderR + 14 - dims.armW} 232 C${shoulderR - 10} 202, ${shoulderR - 14} 178, ${shoulderR - 18} 162 Z`} fill={hoodie.palette.secondary} opacity="0.95" />
+              {/* Snap buttons */}
+              {[156, 174, 192, 210, 226].map((by) => (
+                <circle key={by} cx={cx} cy={by} r="2.6" fill={hoodie.palette.accent} />
+              ))}
+              {/* Chest varsity patch */}
+              <rect x={cx - 32} y="164" width="18" height="20" rx="4" fill={hoodie.palette.accent} />
+              <text x={cx - 23} y="178" textAnchor="middle" fontSize="11" fontWeight="900" fill={hoodie.palette.secondary} style={{ fontFamily: 'Syne, sans-serif' }}>
+                D
+              </text>
+              <path d={`M${hipL + 2} 230 Q${cx} 240 ${hipR - 2} 230 L${hipR - 1} 238 Q${cx} 247 ${hipL + 1} 238 Z`} fill={hoodie.palette.accent} opacity="0.85" />
             </g>
           )}
           {hoodie.palette.style === 'boxy' && (

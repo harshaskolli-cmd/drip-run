@@ -9,7 +9,7 @@ export type ThemeId =
   | 'chrome';
 
 export type ZoneId = 'hub' | 'move' | 'hustle' | 'vault' | 'flex';
-export type ItemCategory = 'hoodie' | 'eyewear' | 'sneakers';
+export type ItemCategory = 'hoodie' | 'pants' | 'eyewear' | 'sneakers';
 export type Rarity = 'Common' | 'Rare' | 'Grail' | 'Limited';
 
 export type SkinToneId = 'porcelain' | 'sand' | 'honey' | 'caramel' | 'bronze' | 'espresso';
@@ -28,6 +28,7 @@ export interface AvatarConfig {
   expression: ExpressionId;
   equipped: {
     hoodie: string;
+    pants: string;
     eyewear: string;
     sneakers: string;
   };
@@ -400,6 +401,19 @@ export const SHOP_ITEMS: ShopItem[] = [
     palette: { primary: '#1F0A10', secondary: '#090305', accent: '#FF1E42', detail: '#FDA4AF', style: 'armor' },
   },
   {
+    id: 'hoodie-varsity-chrome',
+    name: 'Archive Varsity 04',
+    brand: 'MAISON DRIP',
+    category: 'hoodie',
+    price: 8200,
+    rarity: 'Grail',
+    payoutBoost: 0.2,
+    energySave: 0.12,
+    hypeScore: 980,
+    description: 'Heavyweight wool varsity jacket with leather raglan sleeves & crest.',
+    palette: { primary: '#1F1B2E', secondary: '#09080E', accent: '#F4F3FA', detail: '#A78BFA', style: 'varsity' },
+  },
+  {
     id: 'hoodie-phantom-drop',
     name: 'PHANTOM CHROME V9',
     brand: 'LIMITED // DROP',
@@ -412,6 +426,48 @@ export const SHOP_ITEMS: ShopItem[] = [
     isLimitedDrop: true,
     description: 'Mirror-foil sculpted cyber jacket. Drops only once per cycle.',
     palette: { primary: '#E2E8F0', secondary: '#475569', accent: '#FF3DB4', detail: '#FFFFFF', style: 'armor' },
+  },
+
+  // CARGO PANTS
+  {
+    id: 'pants-obsidian',
+    name: 'Core Cargo 01',
+    brand: 'DRIP//LAB',
+    category: 'pants',
+    price: 0,
+    rarity: 'Common',
+    payoutBoost: 0,
+    energySave: 0,
+    hypeScore: 110,
+    starter: true,
+    description: 'Tapered matte black streetwear cargos with utility flap pockets.',
+    palette: { primary: '#262833', secondary: '#111218', accent: '#94A3B8', detail: '#E2E8F0', style: 'cargo' },
+  },
+  {
+    id: 'pants-utility-slate',
+    name: 'Tactical Ripstop Cargo',
+    brand: 'KINETIX',
+    category: 'pants',
+    price: 3900,
+    rarity: 'Rare',
+    payoutBoost: 0.1,
+    energySave: 0.12,
+    hypeScore: 540,
+    description: 'Storm-grade slate cargos with cinch ankle cords & tech straps.',
+    palette: { primary: '#334155', secondary: '#0F172A', accent: '#38BDF8', detail: '#CBD5E1', style: 'cargo' },
+  },
+  {
+    id: 'pants-crimson-tech',
+    name: 'Nocturne Bondage Cargo',
+    brand: 'CRIMSON DIV',
+    category: 'pants',
+    price: 7600,
+    rarity: 'Grail',
+    payoutBoost: 0.18,
+    energySave: 0.14,
+    hypeScore: 920,
+    description: 'Wide-leg articulated cargos with glowing crimson strap hardware.',
+    palette: { primary: '#1E0A10', secondary: '#090305', accent: '#FF1E42', detail: '#FDA4AF', style: 'cargo' },
   },
 
   // STARTER EYEWEAR
@@ -621,12 +677,17 @@ export function getSkinTone(id: SkinToneId) {
 
 export function getEquippedBoosts(avatar: AvatarConfig) {
   const hoodie = getItemById(avatar.equipped.hoodie);
+  const pants = getItemById(avatar.equipped.pants || 'pants-obsidian');
   const eyewear = getItemById(avatar.equipped.eyewear);
   const sneakers = getItemById(avatar.equipped.sneakers);
-  const payoutBoost = Math.round((hoodie.payoutBoost + eyewear.payoutBoost + sneakers.payoutBoost) * 100) / 100;
-  const energySave = Math.min(0.55, Math.round((hoodie.energySave + eyewear.energySave + sneakers.energySave) * 100) / 100);
-  const hypeScore = hoodie.hypeScore + eyewear.hypeScore + sneakers.hypeScore;
-  return { hoodie, eyewear, sneakers, payoutBoost, energySave, hypeScore };
+  const payoutBoost =
+    Math.round((hoodie.payoutBoost + pants.payoutBoost + eyewear.payoutBoost + sneakers.payoutBoost) * 100) / 100;
+  const energySave = Math.min(
+    0.6,
+    Math.round((hoodie.energySave + pants.energySave + eyewear.energySave + sneakers.energySave) * 100) / 100
+  );
+  const hypeScore = hoodie.hypeScore + pants.hypeScore + eyewear.hypeScore + sneakers.hypeScore;
+  return { hoodie, pants, eyewear, sneakers, payoutBoost, energySave, hypeScore };
 }
 
 export function getWardrobeValue(ownedItems: string[]): number {
@@ -708,6 +769,7 @@ export function createInitialState(): GameState {
       expression: 'smirk',
       equipped: {
         hoodie: 'hoodie-chalk',
+        pants: 'pants-obsidian',
         eyewear: 'eye-shades-smoke',
         sneakers: 'kicks-cloud',
       },

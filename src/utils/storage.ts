@@ -43,6 +43,7 @@ export function loadGameState(): GameState {
         equipped: {
           ...defaults.avatar.equipped,
           ...(parsed.avatar?.equipped || {}),
+          pants: parsed.avatar?.equipped?.pants || defaults.avatar.equipped.pants,
         },
       },
       ownedItems: Array.isArray(parsed.ownedItems)
