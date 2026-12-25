@@ -107,6 +107,7 @@ export const AvatarStudio: React.FC<AvatarStudioProps> = ({
       expression: pick(EXPRESSIONS).id,
       equipped: {
         hoodie: pick(availableHoodies).id,
+        pants: avatar.equipped.pants || 'pants-obsidian',
         eyewear: pick(availableEyewear).id,
         sneakers: pick(availableSneakers).id,
       },
